@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Community Event Portal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+   
+    
+    <style>
+        #welcomeBanner {
+            background-color: #e3f2fd;
+            border-left: 5px solid #0d6efd;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .highlight {
+            background-color: #fff3cd;
+            font-weight: bold;
+            padding: 2px 5px;
+        }
+
+        .gallery-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 15px;
+            margin-top: 15px;
+        }
+
+        .gallery-table td {
+            text-align: center;
+            vertical-align: top;
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .gallery-img {
+            width: 100%;
+            max-width: 250px;
+            height: 150px;
+            object-fit: cover;
+            border: 3px solid #6c757d;
+            border-radius: 4px;
+            transition: transform 0.2s ease, max-width 0.3s ease, height 0.3s ease;
+            cursor: pointer;
+        }
+
+        .gallery-img:hover {
+            border-color: #0d6efd;
+            transform: scale(1.03);
+        }
+
+        .gallery-img.enlarged {
+            max-width: 500px;
+            height: 300px;
+            border-color: #ffc107;
+            transform: none;
+        }
+
+        .event-desc {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .video-container {
+            max-width: 600px;
+            margin: 20px 0;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .video-player {
+            width: 100%;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .media-status {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #0d6efd;
+            background-color: #e3f2fd;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        /* --- EXERCISE 9: Geolocation Component Styling --- */
+        .geo-container {
+            max-width: 500px;
+            background-color: #f1f3f5;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .btn-geo {
+            background-color: #198754; /* Forest green branding */
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn-geo:hover {
+            background-color: #157347;
+        }
+
+        .geo-output {
+            margin-top: 12px;
+            padding: 10px;
+            background-color: #ffffff;
+            border: 1px dashed #6c757d;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.95rem;
+            color: #212529;
+        }
+
+        /* --- Form Styling --- */
+        .form-container {
+            max-width: 500px;
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            border-color: #0d6efd;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+        }
+
+        .fee-badge {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 4px 8px;
+            background-color: #e2e3e5;
+            color: #383d41;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border-radius: 4px;
+        }
+
+        .char-counter {
+            display: block;
+            text-align: right;
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-top: 4px;
+        }
+
+        .error-text {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-submit {
+            background-color: #0d6efd;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            flex: 2;
+        }
+
+        .btn-submit:hover {
+            background-color: #0b5ed7;
+        }
+
+        .btn-clear {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .btn-clear:hover {
+            background-color: #5c636a;
+        }
+
+        .output-message {
+            display: block;
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #d1e7dd;
+            color: #0f5132;
+            border: 1px solid #badbcc;
+            border-radius: 4px;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+
+    <script>
+        
+        function checkSavedPreferences() {
+            var storedPreference = localStorage.getItem('preferredEventType');
+            if (storedPreference) {
+                var selectElement = document.getElementById('eventType');
+                selectElement.value = storedPreference;
+                
+                var targetedFee = 'Free Entry';
+                if(storedPreference.includes('Conference')) { targetedFee = '$50 (Standard Fee)'; }
+                else if(storedPreference.includes('Bootcamp')) { targetedFee = '$120 (Premium Training)'; }
+                document.getElementById('feeDisplay').innerText = 'Event Cost (Saved Preference): ' + targetedFee;
+            }
+            sessionStorage.setItem('currentSessionTimestamp', Date.now());
+        }
+
+        function clearAllPreferences() {
+            localStorage.removeItem('preferredEventType');
+            sessionStorage.clear();
+            document.getElementById('eventType').value = "";
+            document.getElementById('feeDisplay').innerText = "Event Cost: N/A";
+            alert('Preferences completely cleared from Web Storage (Local and Session)!');
+        }
+
+        // --- EXERCISE 9: Geolocation Implementation API Core Logic ---
+        function getUserLocation() {
+            var displayStatus = document.getElementById('geoDisplayBox');
+            displayStatus.innerHTML = "Requesting tracking permissions from browser...";
+            displayStatus.style.color = "#212529";
+
+            // Safety baseline structural fallback verification context
+            if (!navigator.geolocation) {
+                displayStatus.innerHTML = "Error: Geolocation API is not supported by your current browser environment.";
+                displayStatus.style.color = "#dc3545";
+                return;
+            }
+
+            // High accuracy options schema payload mapping properties 
+            var positionalOptions = {
+                enableHighAccuracy: true,  // Instruct system to target precise telemetry metrics (GPS/Wi-Fi)
+                timeout: 8000,             // Kill lookup cycle if response is delayed past 8 seconds
+                maximumAge: 0              // Forces layout to bypass cached positioning coordinates
+            };
+
+            // Invoke API async handler threads
+            navigator.geolocation.getCurrentPosition(onGeoSuccess, onGeoError, positionalOptions);
+        }
+
+        function onGeoSuccess(positionData) {
+            var displayStatus = document.getElementById('geoDisplayBox');
+            var latitudeValue = positionData.coords.latitude.toFixed(6);
+            var longitudeValue = positionData.coords.longitude.toFixed(6);
+            var telemetryAccuracy = positionData.coords.accuracy.toFixed(1);
+
+            displayStatus.style.color = "#198754"; // Set message string context colors to green
+            displayStatus.innerHTML = "<strong>✓ Position Anchored Successfully!</strong><br>" +
+                                      "Latitude: " + latitudeValue + "°<br>" +
+                                      "Longitude: " + longitudeValue + "°<br>" +
+                                      "Accuracy Range: " + telemetryAccuracy + " meters";
+        }
+
+        function onGeoError(errorPayload) {
+            var displayStatus = document.getElementById('geoDisplayBox');
+            displayStatus.style.color = "#dc3545"; // Set message string context colors to warning red
+            
+            // Map code properties dynamically matching API specifications
+            switch(errorPayload.code) {
+                case errorPayload.PERMISSION_DENIED:
+                    displayStatus.innerHTML = "<strong>Error: Permission Denied!</strong> You blocked the browser request. Reset permissions in your address bar to scan.";
+                    break;
+                case errorPayload.POSITION_UNAVAILABLE:
+                    displayStatus.innerHTML = "<strong>Error: Location Unavailable!</strong> Network transmission failure or satellite signal down.";
+                    break;
+                case errorPayload.TIMEOUT:
+                    displayStatus.innerHTML = "<strong>Error: Request Timeout!</strong> The 8-second operational parsing tracking limit was exceeded.";
+                    break;
+                default:
+                    displayStatus.innerHTML = "<strong>Error: Unknown Anomaly!</strong> An unexpected internal stack exception was caught.";
+                    break;
+            }
+        }
+    </script>
+</head>
+
+<body onload="checkSavedPreferences();" onbeforeunload="if(document.getElementById('fullName').value !== '' || document.getElementById('emailAddress').value !== '') { return 'You have unsaved form data. Are you sure you want to leave?'; }">
+    <script src="main.js"></script>
+
+    <header>
+        <h1 id="mainHeader" >City Council Community Portal</h1>
+        <nav>
+            <a href="#home">Home</a> | 
+            <a href="#events">Events</a> | 
+            <a href="#contact">Contact</a> | 
+            <a href="help.html" target="_blank">Help & Support</a>
+        </nav>
+    </header>
+
+    <hr>
+
+    <main>
+        <section id="home">
+            <div id="welcomeBanner">
+                <h3>Welcome back, Resident!</h3>
+                <p>Logged in securely. <span style="color: #dc3545; font-weight: bold;">Special Offer:</span> Register for any event today and get a free community parking pass!</p>
+            </div>
+
+            <h2>Welcome to your Community Hub</h2>
+            <p>Stay updated with local events, register for upcoming programs, and access <span class="highlight">essential neighborhood services</span>.</p>
+        </section>
+
+        <hr>
+
+        <section id="events">
+            <h2>Upcoming Community Events</h2>
+            <p>Browse through our local schedule and find <span class="highlight">free activities</span> happening around your neighborhood. <strong style="color: #0d6efd;">Tip: Double-click any photo below to enlarge it!</strong></p>
+            <div class="form-group" style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 200px;">
+        <label for="searchFilter">Quick Search (Type & Press Enter):</label>
+        <input type="text" id="searchFilter" class="form-control" placeholder="Type event name and press Enter...">
+    </div>
+    <div style="flex: 1; min-width: 200px;">
+        <label for="categoryFilter">Filter by Category:</label>
+        <select id="categoryFilter" class="form-control">
+            <option value="All">-- Show All Categories --</option>
+            <option value="Technical">Technical</option>
+            <option value="Music">Music</option>
+            <option value="Workshop">Workshop</option>
+        </select>
+    </div>
+</div>
+
+<div id="eventsContainer" class="gallery-container"></div>
+            <div id="eventsContainer" class="gallery-container"></div>
+            <table class="gallery-table">
+                <caption>Visual Highlights from Past Community Gatherings</caption>
+                <tr>
+                    <td class="eventCard">
+                        <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400" alt="Tech Conference Session" title="Tech Innovators Meetup 2025" class="gallery-img" ondblclick="this.classList.toggle('enlarged')">
+                        <span class="event-desc">Tech Innovators Meetup</span>
+                    </td>
+                    <td class="eventCard" >
+                        <img src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=400" alt="Panel Discussion on AI" title="AI & ML Conference" class="gallery-img" ondblclick="this.classList.toggle('enlarged')">
+                        <span class="event-desc">AI & ML Conference</span>
+                    </td>
+                    <td class="eventCard">
+                        <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400" alt="Students writing code" title="Frontend Bootcamp" class="gallery-img" ondblclick="this.classList.toggle('enlarged')">
+                        <span class="event-desc">Frontend Development</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="eventCard">
+                        <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400" alt="Outdoor Music Concert" title="Summer Music Festival" class="gallery-img" ondblclick="this.classList.toggle('enlarged')">
+                        <span class="event-desc">Summer Music Festival</span>
+                    </td>
+                    <td class="eventCard">
+                        <img src="https://www.mydadssweetcorn.com/wp-content/uploads/2021/04/MDSC-Blog-2.png" alt="Farmers Market Stalls" title="Weekly Farmers Market" class="gallery-img" ondblclick="this.classList.toggle('enlarged')">
+                        <span class="event-desc">Local Farmers Market</span>
+                    </td>
+                    <td class="eventCard">
+                        <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=400" alt="Art Workshop Session" title="Community Art Exhibition" class="gallery-img" ondblclick="this.classList.toggle('enlarged')">
+                        <span class="event-desc">Community Art Expo</span>
+                    </td>
+                </tr>
+            </table>
+
+            <br><hr style="border-top: 1px dashed #ccc;"><br>
+
+            <h3>Official Event Promo Invite</h3>
+            <p>Watch a short highlight clip showcasing what to expect at our upcoming seasonal festivals.</p>
+            
+            <div class="video-container">
+    <video class="video-player" controls autoplay muted>
+        <source src="promo video.mp4" type="video/mp4">
+    </video>
+
+    <div id="videoStatus" class="media-status">
+        ✓ Video ready to play
+    </div>
+</div>
+        </section>
+
+        <hr>
+
+        <section id="mapping">
+            <h2>Find Nearest Event Location</h2>
+            <p>Click below to securely stream GPS and Wi-Fi coordinate metrics to verify venues closest to your current sector position.</p>
+            
+            <div class="geo-container">
+                <button type="button" class="btn-geo" onclick="getUserLocation();">Find Nearby Events</button>
+                <div id="geoDisplayBox" class="geo-output">System coordinates: Idle (Awaiting user interaction)</div>
+            </div>
+        </section>
+
+        <hr>
+
+        <section id="contact">
+            <h2>Event Registration Form</h2>
+            <p>Secure your spot at an upcoming neighborhood event by filling out the details below.</p>
+
+            <div class="form-container">
+                <form id="registrationForm" onsubmit="event.preventDefault(); document.getElementById('confirmationMessage').classList.remove('hidden'); document.getElementById('successOutput').value = 'Thank you, ' + document.getElementById('fullName').value + '! Your registration for the \'' + document.getElementById('eventType').value + '\' has been successfully processed.';">
+                    
+                    <div class="form-group">
+                        <label for="fullName">Full Name:</label>
+                        <input type="text" id="fullName" class="form-control" placeholder="Enter your full name" required autofocus>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emailAddress">Email Address:</label>
+                        <input type="email" id="emailAddress" class="form-control" placeholder="resident@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phoneNumber">Phone Number:</label>
+                        <input type="tel" id="phoneNumber" class="form-control" placeholder="Enter 10-digit phone number" required 
+                               oninput="var reg = /^\d{10}$/; var errBox = document.getElementById('phoneError'); if(this.value === '') { errBox.innerText = ''; this.style.borderColor='#ccc'; } else if(!reg.test(this.value)) { errBox.innerText = 'Keep typing... Needs exactly 10 digits (Current length: ' + this.value.length + ')'; this.style.borderColor='#dc3545'; } else { errBox.innerText = '✓ Valid phone format'; errBox.style.color='#0f5132'; this.style.borderColor='#0f5132'; }">
+                        <div id="phoneError" class="error-text"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventDate">Preferred Date:</label>
+                        <input type="date" id="eventDate" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventType">Select Event Type:</label>
+                        <select id="eventType" class="form-control" required 
+                                onchange="localStorage.setItem('preferredEventType', this.value); var targetedFee = 'Free Entry'; if(this.value.includes('Conference')) { targetedFee = '$50 (Standard Fee)'; } else if(this.value.includes('Bootcamp')) { targetedFee = '$120 (Premium Training)'; } document.getElementById('feeDisplay').innerText = 'Event Cost: ' + targetedFee;">
+                            <option value="" disabled selected>-- Choose an Event --</option>
+                            <option value="Tech Innovators Meetup">Tech Innovators Meetup</option>
+                            <option value="AI & ML Conference">AI & ML Conference</option>
+                            <option value="Frontend Development Bootcamp">Frontend Development Bootcamp</option>
+                            <option value="Summer Music Festival">Summer Music Festival</option>
+                            <option value="Local Farmers Market">Local Farmers Market</option>
+                            <option value="Community Art Expo">Community Art Expo</option>
+                        </select>
+                        <div id="feeDisplay" class="fee-badge">Event Cost: N/A</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="userMessage">Additional Comments / Feedback:</label>
+                        <textarea id="userMessage" class="form-control" rows="4" placeholder="Type your feedback here..." required
+                                  onkeyup="document.getElementById('charCount').innerText = this.value.length + ' characters typed';"></textarea>
+                        <span id="charCount" class="char-counter">0 characters typed</span>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button type="submit" class="btn-submit" onclick="if(document.getElementById('registrationForm').checkValidity()) { alert('Are you sure you want to finalize this action? Click OK to process.'); }">Submit Registration</button>
+                        <button type="button" class="btn-clear" onclick="clearAllPreferences();">Clear Preferences</button>
+                    </div>
+                    
+                    <div id="confirmationMessage" class="hidden">
+                        <output id="successOutput" class="output-message" for="fullName eventType"></output>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <hr>
+    <div id="registrationModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; padding: 30px; border-radius: 8px; max-width: 450px; width: 90%; position: relative; box-shadow: 0 4px 20px rgba(0,0,0,0.15);">
+        <h3 style="margin-top: 0; margin-bottom: 5px;">Event Registration Sign-Up</h3>
+        <p id="modalEventSubtitle" style="color: #64748b; font-size: 14px; margin-bottom: 20px; font-weight: bold;"></p>
+        
+        <form id="portalSignUpForm">
+            <input type="hidden" name="targetEventId" id="formEventId">
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 5px;">Full Name:</label>
+                <input type="text" name="userName" class="form-control" placeholder="Enter your full name">
+                <span id="err-userName" style="color: #dc2626; font-size: 12px; display: none; margin-top: 4px;"></span>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 5px;">Email Address:</label>
+                <input type="email" name="userEmail" class="form-control" placeholder="username@domain.com">
+                <span id="err-userEmail" style="color: #dc2626; font-size: 12px; display: none; margin-top: 4px;"></span>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 25px; justify-content: flex-end;">
+                <button type="button" id="closeModalBtn" class="btn-clear" style="width: auto; padding: 8px 16px;">Cancel</button>
+                <button type="submit" class="btn-submit" style="width: auto; padding: 8px 20px;">Submit Registration</button>
+            </div>
+        </form>
+
+        <div id="formStatusNotice" style="display: none; margin-top: 15px; padding: 12px; border-radius: 4px; text-align: center; font-size: 14px; font-weight: 500;"></div>
+    </div>
+</div>
+    <footer>
+        <p>&copy; 2026 Local City Council. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
